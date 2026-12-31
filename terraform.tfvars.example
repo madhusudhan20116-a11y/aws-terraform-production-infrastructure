@@ -1,0 +1,6 @@
+region = "ap-south-1"
+environment = "dev"
+allowed_http_cidr = "192.0.2.10/32" # replace with your actual public IPv4 /32
+enable_nat = false
+enable_database = false
+desired_capacity = 1
