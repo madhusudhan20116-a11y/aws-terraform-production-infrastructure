@@ -12,6 +12,7 @@ module "compute" {
   public_ip = !var.enable_nat
   allowed_http_cidr = var.allowed_http_cidr
   certificate_arn = var.certificate_arn
+  allowed_https_egress_cidrs = var.allowed_https_egress_cidrs
   instance_type = var.instance_type
   desired_capacity = var.desired_capacity
 }

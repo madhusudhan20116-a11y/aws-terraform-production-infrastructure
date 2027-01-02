@@ -5,6 +5,7 @@ variable "app_subnets" { type = list(string) }
 variable "public_ip" { type = bool }
 variable "allowed_http_cidr" { type = string }
 variable "certificate_arn" { type = string }
+variable "allowed_https_egress_cidrs" { type = list(string) }
 variable "instance_type" { type = string }
 variable "desired_capacity" { type = number }
 data "aws_ssm_parameter" "ami" { name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64" }
@@ -37,7 +38,7 @@ resource "aws_security_group" "app" {
     from_port = 443
     to_port = 443
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = var.allowed_https_egress_cidrs
   }
   egress {
     from_port = 5432

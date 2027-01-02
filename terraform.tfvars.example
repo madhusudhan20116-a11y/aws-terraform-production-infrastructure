@@ -5,3 +5,4 @@ enable_nat = false
 enable_database = false
 desired_capacity = 1
 certificate_arn = "arn:aws:acm:ap-south-1:123456789012:certificate/00000000-0000-0000-0000-000000000000" # replace with your issued certificate ARN
+allowed_https_egress_cidrs = ["192.0.2.0/24"] # documentation placeholder only; replace with approved reachable service ranges

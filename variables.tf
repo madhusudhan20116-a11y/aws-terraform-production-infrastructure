@@ -47,3 +47,12 @@ variable "certificate_arn" {
   type = string
   description = "ARN of an issued ACM certificate in the deployment region."
 }
+
+variable "allowed_https_egress_cidrs" {
+  type = list(string)
+  description = "Approved IPv4 ranges for HTTPS egress to package repositories and AWS endpoints; no all-address route."
+  validation {
+    condition = length(var.allowed_https_egress_cidrs) > 0 && alltrue([for cidr in var.allowed_https_egress_cidrs : can(cidrnetmask(cidr)) && !endswith(cidr, "/0")])
+    error_message = "Provide approved IPv4 CIDRs with a non-zero prefix length."
+  }
+}
