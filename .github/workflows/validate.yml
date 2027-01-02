@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
@@ -16,7 +16,7 @@ jobs:
       - run: terraform -chdir=bootstrap validate
       - run: pip install ansible-core
       - run: ansible-playbook -i ansible/inventory.ini.example ansible/site.yml --syntax-check
-      - uses: aquasecurity/trivy-action@0.30.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: config
           scan-ref: .
