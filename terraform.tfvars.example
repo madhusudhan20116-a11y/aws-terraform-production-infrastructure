@@ -4,3 +4,4 @@ allowed_http_cidr = "192.0.2.10/32" # replace with your actual public IPv4 /32
 enable_nat = false
 enable_database = false
 desired_capacity = 1
+certificate_arn = "arn:aws:acm:ap-south-1:123456789012:certificate/00000000-0000-0000-0000-000000000000" # replace with your issued certificate ARN

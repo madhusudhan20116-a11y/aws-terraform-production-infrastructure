@@ -28,7 +28,7 @@ variable "instance_type" {
 }
 variable "allowed_http_cidr" {
   type = string
-  description = "Your own public IPv4 /32 for the HTTP lab endpoint."
+  description = "Your own public IPv4 /32 for the HTTPS lab endpoint."
   validation {
     condition = can(cidrnetmask(var.allowed_http_cidr)) && endswith(var.allowed_http_cidr, "/32")
     error_message = "Provide a valid IPv4 /32."
@@ -41,4 +41,9 @@ variable "desired_capacity" {
     condition = var.desired_capacity >= 1 && var.desired_capacity <= 3 && floor(var.desired_capacity) == var.desired_capacity
     error_message = "Capacity must be an integer from 1 to 3."
   }
+}
+
+variable "certificate_arn" {
+  type = string
+  description = "ARN of an issued ACM certificate in the deployment region."
 }

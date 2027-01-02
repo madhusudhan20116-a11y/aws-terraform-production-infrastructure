@@ -4,6 +4,7 @@ variable "public_subnets" { type = list(string) }
 variable "app_subnets" { type = list(string) }
 variable "public_ip" { type = bool }
 variable "allowed_http_cidr" { type = string }
+variable "certificate_arn" { type = string }
 variable "instance_type" { type = string }
 variable "desired_capacity" { type = number }
 data "aws_ssm_parameter" "ami" { name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64" }
@@ -11,16 +12,16 @@ resource "aws_security_group" "alb" {
   name_prefix = "${var.name}-alb-"
   vpc_id = var.vpc_id
   ingress {
-    from_port = 80
-    to_port = 80
+    from_port = 443
+    to_port = 443
     protocol = "tcp"
     cidr_blocks = [var.allowed_http_cidr]
   }
   egress {
-    from_port = 0
-    to_port = 0
-    protocol = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    from_port = 80
+    to_port = 80
+    protocol = "tcp"
+    cidr_blocks = ["10.20.0.0/16"]
   }
 }
 resource "aws_security_group" "app" {
@@ -33,10 +34,16 @@ resource "aws_security_group" "app" {
     security_groups = [aws_security_group.alb.id]
   }
   egress {
-    from_port = 0
-    to_port = 0
-    protocol = "-1"
+    from_port = 443
+    to_port = 443
+    protocol = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
+  }
+  egress {
+    from_port = 5432
+    to_port = 5432
+    protocol = "tcp"
+    cidr_blocks = ["10.20.0.0/16"]
   }
 }
 resource "aws_iam_role" "instance" {
@@ -117,10 +124,12 @@ resource "aws_lb_target_group" "app" {
     healthy_threshold = 2
   }
 }
-resource "aws_lb_listener" "http" {
+resource "aws_lb_listener" "https" {
   load_balancer_arn = aws_lb.app.arn
-  port = 80
-  protocol = "HTTP"
+  port = 443
+  protocol = "HTTPS"
+  certificate_arn = var.certificate_arn
+  ssl_policy = "ELBSecurityPolicy-TLS13-1-2-2021-06"
   default_action {
     type = "forward"
     target_group_arn = aws_lb_target_group.app.arn

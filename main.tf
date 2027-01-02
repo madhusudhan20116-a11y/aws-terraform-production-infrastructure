@@ -11,6 +11,7 @@ module "compute" {
   app_subnets = var.enable_nat ? module.network.private_subnets : module.network.public_subnets
   public_ip = !var.enable_nat
   allowed_http_cidr = var.allowed_http_cidr
+  certificate_arn = var.certificate_arn
   instance_type = var.instance_type
   desired_capacity = var.desired_capacity
 }
@@ -23,7 +24,7 @@ module "database" {
   app_sg = module.compute.app_sg
   multi_az = var.environment == "prod"
 }
-output "alb_url" { value = "http://${module.compute.alb_dns}" }
+output "alb_dns" { value = module.compute.alb_dns }
 output "ecr_repository_url" { value = module.compute.ecr_url }
 output "autoscaling_group" { value = module.compute.asg_name }
 output "db_endpoint" { value = module.database.endpoint }
